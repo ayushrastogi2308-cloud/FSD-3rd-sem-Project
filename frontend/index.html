@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172629">
+  <meta name="description" content="A personal finance dashboard for managing income, expenses, budgets, and savings goals.">
+  <title>Personal Finance Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/vendor/chart.umd.js" defer></script>
+  <script src="/script.js" defer></script>
+</head>
+<body>
+  <section id="authView" class="auth-view">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="/" aria-label="Personal Finance Dashboard">
+        <span class="brand-mark" aria-hidden="true">PF</span>
+        <span class="brand-name">Personal Finance<br>Dashboard</span>
+      </a>
+      <p class="eyebrow">YOUR MONEY, IN PERSPECTIVE</p>
+      <h1 id="authTitle">Sign in</h1>
+      <p class="page-subtitle">Keep your financial records private and organised.</p>
+      <form id="authForm" novalidate>
+        <div id="nameField" class="field-group" hidden>
+          <label for="authName">Name</label>
+          <input id="authName" name="name" type="text" maxlength="60" autocomplete="name">
+        </div>
+        <div class="field-group">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" name="email" type="email" maxlength="254" autocomplete="email" required>
+        </div>
+        <div class="field-group">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
+        </div>
+        <p id="authMessage" class="form-message" role="alert" aria-live="polite"></p>
+          <p id="authServiceStatus" class="service-status" role="status" aria-live="polite">Checking database connection…</p>
+          <button id="authSubmit" class="button button-primary auth-submit" type="submit">Sign in</button>
+      </form>
+      <button id="authModeToggle" class="text-button" type="button">Create an account</button>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell" hidden>
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#dashboard" aria-label="Personal Finance Dashboard home">
+        <span class="brand-mark" aria-hidden="true">PF</span>
+        <span class="brand-name">Personal Finance<br>Dashboard</span>
+      </a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="primary-nav">
+        <button class="nav-link is-active" type="button" data-view="dashboard" aria-current="page">Dashboard</button>
+        <button class="nav-link" type="button" data-view="transactions">Transactions</button>
+        <button class="nav-link" type="button" data-view="budgets">Budgets</button>
+        <button class="nav-link" type="button" data-view="goals">Savings goals</button>
+        <button class="nav-link" type="button" data-view="analytics">Analytics</button>
+        <button class="nav-link" type="button" data-view="integration">Bank connection</button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="status-indicator" aria-hidden="true"></span>
+        <span>MongoDB storage</span>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <span class="topbar-context">STUDENT FINANCE</span>
+        <div class="topbar-user">
+          <span id="userName"></span>
+          <button id="logoutButton" class="text-button" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div id="errorBanner" class="error-banner" role="alert" hidden>
+          <span id="errorMessage"></span>
+          <button id="retryButton" class="text-button" type="button">Retry</button>
+        </div>
+
+        <section id="view-dashboard" class="view-section">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">YOUR MONEY, IN PERSPECTIVE</p>
+              <h1>Personal Finance Dashboard</h1>
+              <p class="page-subtitle">A current view of your recorded income, spending, and savings.</p>
+            </div>
+            <button class="button button-primary" type="button" data-go="transactionForm">Add transaction</button>
+          </div>
+          <section class="balance-panel" aria-label="Financial summary">
+            <div class="balance-primary">
+              <span class="metric-label">Total balance</span>
+              <strong id="balanceValue" class="balance-value">—</strong>
+              <span class="balance-caption">Income less expenses</span>
+            </div>
+            <div class="balance-secondary">
+              <div class="metric-block"><span class="metric-label">Total income</span><strong id="incomeValue" class="metric-value">—</strong></div>
+              <div class="metric-block"><span class="metric-label">Total expenses</span><strong id="expensesValue" class="metric-value">—</strong></div>
+              <div class="metric-block"><span class="metric-label">Transactions</span><strong id="transactionTotal" class="metric-value">—</strong></div>
+            </div>
+          </section>
+          <div class="dashboard-grid">
+            <section class="content-panel recent-panel">
+              <div class="section-heading">
+                <div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent transactions</h2></div>
+                <button class="text-button" type="button" data-view="transactions">View all</button>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th>Description</th><th>Date</th><th>Amount</th></tr></thead>
+                  <tbody id="recentTransactions"><tr><td class="empty-row" colspan="3">Loading your records…</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="content-panel analysis-panel">
+              <div class="section-heading"><div><p class="eyebrow">WHERE IT GOES</p><h2>Expense analysis</h2></div><span class="section-unit">All time</span></div>
+              <div class="chart-frame"><canvas id="categoryChart" role="img" aria-label="Expense breakdown by category"></canvas></div>
+              <ul id="categoryLegend" class="chart-legend"></ul>
+            </section>
+            <section class="content-panel monthly-panel">
+              <div class="section-heading"><div><p class="eyebrow">SIX-MONTH VIEW</p><h2>Monthly spending</h2></div><span class="section-unit">Expenses</span></div>
+              <div id="monthlyOverview" class="monthly-list" aria-live="polite"></div>
+            </section>
+            <section class="content-panel dashboard-extra">
+              <div class="section-heading"><div><p class="eyebrow">MONTHLY PLAN</p><h2>Budget status</h2></div><button class="text-button" type="button" data-view="budgets">Manage</button></div>
+              <div id="dashboardBudgets" class="compact-list"></div>
+            </section>
+            <section class="content-panel dashboard-extra">
+              <div class="section-heading"><div><p class="eyebrow">NEXT MONTH</p><h2>Expense estimate</h2></div><span class="section-unit">Estimate only</span></div>
+              <div id="dashboardPrediction" class="prediction-copy">Loading estimate…</div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-transactions" class="view-section" hidden>
+          <div class="page-heading">
+            <div><p class="eyebrow">YOUR RECORD</p><h1>Transactions</h1><p class="page-subtitle">Search, filter, edit, export, and manage your financial activity.</p></div>
+            <button class="button button-primary" type="button" data-go="transactionForm">Add transaction</button>
+          </div>
+          <section class="content-panel filter-panel">
+            <form id="transactionFilters" class="filter-grid">
+              <div class="field-group"><label for="searchFilter">Search description</label><input id="searchFilter" name="q" type="search" maxlength="100" placeholder="Search records"></div>
+              <div class="field-group"><label for="typeFilter">Type</label><select id="typeFilter"><option value="">All types</option><option value="income">Income</option><option value="expense">Expense</option></select></div>
+              <div class="field-group"><label for="categoryFilter">Category</label><select id="categoryFilter"><option value="">All categories</option></select></div>
+              <div class="field-group"><label for="fromFilter">From date</label><input id="fromFilter" type="date"></div>
+              <div class="field-group"><label for="toFilter">To date</label><input id="toFilter" type="date"></div>
+              <div class="filter-actions"><button class="button button-secondary" type="submit">Apply filters</button><button id="clearFilters" class="text-button" type="button">Clear</button></div>
+            </form>
+          </section>
+          <section class="content-panel full-panel">
+            <div class="section-heading">
+              <div><p class="eyebrow">ALL ACTIVITY</p><h2>Transaction list</h2></div>
+              <div class="heading-actions"><span id="transactionCount" class="section-unit">0 records</span><button id="exportButton" class="button button-secondary" type="button">Export CSV</button></div>
+            </div>
+            <div class="table-scroll">
+              <table class="transaction-table">
+                <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th class="amount-cell">Amount</th><th>Source</th><th>Action</th></tr></thead>
+                <tbody id="transactionRows"><tr><td class="empty-row" colspan="7">Loading your records…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="view-transactionForm" class="view-section" hidden>
+          <div class="page-heading"><div><p class="eyebrow">KEEP YOUR RECORD UP TO DATE</p><h1 id="transactionFormTitle">Add transaction</h1><p class="page-subtitle">Your record belongs to your account and is saved in MongoDB.</p></div></div>
+          <section class="content-panel form-panel">
+            <form id="transactionForm" novalidate>
+              <input id="transactionId" type="hidden">
+              <div class="form-grid">
+                <div class="field-group"><label for="type">Transaction type</label><select id="type" required><option value="">Select type</option><option value="income">Income</option><option value="expense">Expense</option></select></div>
+                <div class="field-group"><label for="amount">Amount <span class="field-hint">(INR)</span></label><input id="amount" type="number" min="0.01" max="1000000000" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
+                <div class="field-group"><label for="category">Category</label><select id="category" required><option value="">Select category</option></select></div>
+                <div class="field-group"><label for="date">Date</label><input id="date" type="date" required></div>
+                <div class="field-group field-wide"><label for="description">Description</label><input id="description" type="text" maxlength="120" autocomplete="off" placeholder="What was this transaction for?" required></div>
+              </div>
+              <div class="form-footer"><p id="transactionMessage" class="form-message" role="status" aria-live="polite"></p><div class="form-actions"><button class="button button-secondary" type="button" data-view="transactions">Cancel</button><button id="transactionSubmit" class="button button-primary" type="submit">Save transaction</button></div></div>
+            </form>
+          </section>
+        </section>
+
+        <section id="view-budgets" class="view-section" hidden>
+          <div class="page-heading"><div><p class="eyebrow">SPENDING PLAN</p><h1>Monthly budgets</h1><p class="page-subtitle">Budgets update from your expense records. Warnings begin at 80% of a limit.</p></div></div>
+          <section class="content-panel form-panel">
+            <form id="budgetForm">
+              <div class="form-grid">
+                <div class="field-group"><label for="budgetMonth">Month</label><input id="budgetMonth" type="month" required></div>
+                <div class="field-group"><label for="budgetCategory">Category</label><select id="budgetCategory" required></select></div>
+                <div class="field-group"><label for="budgetAmount">Monthly limit (INR)</label><input id="budgetAmount" type="number" min="0.01" step="0.01" required></div>
+              </div>
+              <div class="form-footer"><p id="budgetMessage" class="form-message" role="status"></p><button id="budgetSubmit" class="button button-primary" type="submit">Save budget</button></div>
+            </form>
+          </section>
+          <div id="budgetSummary" class="summary-strip"></div>
+          <section class="content-panel full-panel"><div class="section-heading"><div><p class="eyebrow">CURRENT MONTH</p><h2>Budget utilisation</h2></div><span id="budgetMonthLabel" class="section-unit"></span></div><div id="budgetList" class="budget-list"></div></section>
+        </section>
+
+        <section id="view-goals" class="view-section" hidden>
+          <div class="page-heading"><div><p class="eyebrow">PLAN AHEAD</p><h1>Savings goals</h1><p class="page-subtitle">Track saved amounts, target dates, progress, and what remains.</p></div></div>
+          <section class="content-panel form-panel">
+            <form id="goalForm">
+              <input id="goalId" type="hidden">
+              <div class="form-grid">
+                <div class="field-group"><label for="goalName">Goal name</label><input id="goalName" type="text" maxlength="80" required></div>
+                <div class="field-group"><label for="goalTarget">Target amount (INR)</label><input id="goalTarget" type="number" min="0.01" step="0.01" required></div>
+                <div class="field-group"><label for="goalCurrent">Current savings (INR)</label><input id="goalCurrent" type="number" min="0" step="0.01" value="0" required></div>
+                <div class="field-group"><label for="goalDate">Target date</label><input id="goalDate" type="date" required></div>
+              </div>
+              <div class="form-footer"><p id="goalMessage" class="form-message" role="status"></p><div class="form-actions"><button id="goalCancel" class="button button-secondary" type="button" hidden>Cancel edit</button><button id="goalSubmit" class="button button-primary" type="submit">Create goal</button></div></div>
+            </form>
+          </section>
+          <div id="goalList" class="goal-grid"></div>
+        </section>
+
+        <section id="view-analytics" class="view-section" hidden>
+          <div class="page-heading"><div><p class="eyebrow">SPENDING PATTERNS</p><h1>Analytics & estimates</h1><p class="page-subtitle">Charts and estimates use your account’s recorded MongoDB transactions.</p></div></div>
+          <div class="analytics-metrics">
+            <section class="content-panel metric-card"><span class="metric-label">Highest spending category</span><strong id="highestCategory">—</strong></section>
+            <section class="content-panel metric-card"><span class="metric-label">Average monthly expenses</span><strong id="averageExpenses">—</strong></section>
+            <section class="content-panel metric-card"><span class="metric-label">Budgeted spending utilisation</span><strong id="budgetUtilization">—</strong></section>
+          </div>
+          <div class="reports-grid">
+            <section class="content-panel report-chart-panel"><div class="section-heading"><div><p class="eyebrow">MONTH BY MONTH</p><h2>Income, expenses & balance</h2></div><span class="section-unit">Last six months</span></div><div class="chart-frame analytics-chart"><canvas id="monthlyChart"></canvas></div></section>
+            <section class="content-panel report-chart-panel"><div class="section-heading"><div><p class="eyebrow">BUDGET CONTROL</p><h2>Budget utilisation</h2></div><span id="analyticsBudgetLabel" class="section-unit"></span></div><div class="chart-frame analytics-chart"><canvas id="budgetChart"></canvas></div><p id="budgetChartEmpty" class="empty-row" hidden>Set a budget to compare spending with your plan.</p></section>
+            <section class="content-panel report-chart-panel"><div class="section-heading"><div><p class="eyebrow">ESTIMATE, NOT GUARANTEE</p><h2>Next month expense estimate</h2></div><span class="section-unit">Linear regression</span></div><div id="predictionSummary" class="prediction-copy"></div><div class="chart-frame analytics-chart"><canvas id="predictionChart"></canvas></div><p id="predictionEvaluation" class="prediction-note"></p></section>
+            <section class="content-panel report-chart-panel"><div class="section-heading"><div><p class="eyebrow">CATEGORY ESTIMATES</p><h2>Predicted expenses</h2></div></div><div id="categoryPredictionList" class="compact-list"></div></section>
+          </div>
+        </section>
+
+        <section id="view-integration" class="view-section" hidden>
+          <div class="page-heading"><div><p class="eyebrow">CONSENT-BASED DATA</p><h1>Bank connection</h1><p class="page-subtitle">India Account Aggregator access through Setu, subject to FIU sandbox onboarding and customer consent.</p></div></div>
+          <section class="content-panel integration-panel">
+            <div class="section-heading"><div><p class="eyebrow">PROVIDER STATUS</p><h2>Setu Account Aggregator</h2></div><span id="setuStatus" class="section-unit">Checking configuration…</span></div>
+            <p id="setuDescription" class="page-subtitle"></p>
+            <ol class="integration-steps">
+              <li>Register an FIU and sandbox data product in <a href="https://bridge.setu.co/v2/signup" target="_blank" rel="noreferrer">Setu Bridge</a>.</li>
+              <li>Configure the sandbox URL, credentials, product instance ID, and API paths in your local <code>.env</code>.</li>
+              <li>Create a provider consent request using the current Setu API documentation. The customer approves it with their Account Aggregator.</li>
+              <li>Import transactions only after the provider has returned consented data. Bank passwords, UPI PINs, OTPs, and card security codes are never requested here.</li>
+            </ol>
+            <form id="setuConsentForm" class="integration-form">
+              <label for="consentRequest">Setu consent request JSON</label>
+              <textarea id="consentRequest" rows="8" spellcheck="false" placeholder='Paste a consent payload that follows the Setu sandbox documentation.' required></textarea>
+              <p id="setuMessage" class="form-message" role="status" aria-live="polite"></p>
+              <button id="setuSubmit" class="button button-primary" type="submit" disabled>Create consent request</button>
+            </form>
+            <div id="setuConsentList" class="compact-list"></div>
+            <p class="integration-disclaimer">No live bank connection is claimed. Setu requires its own FIU/product configuration and credentials; the provider response adapter may need to match the FIU product’s returned data format before transaction import.</p>
+          </section>
+        </section>
+
+        <footer class="page-footer">Personal Finance Dashboard <span>·</span> Express.js and MongoDB</footer>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

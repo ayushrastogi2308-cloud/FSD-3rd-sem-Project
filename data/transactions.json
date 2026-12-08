@@ -1,0 +1,82 @@
+[
+  {
+    "id": "sample-001",
+    "type": "income",
+    "amount": 15000,
+    "category": "Other",
+    "date": "2026-10-01",
+    "description": "Monthly allowance"
+  },
+  {
+    "id": "sample-002",
+    "type": "income",
+    "amount": 2500,
+    "category": "Other",
+    "date": "2026-10-02",
+    "description": "Tutoring stipend"
+  },
+  {
+    "id": "sample-003",
+    "type": "expense",
+    "amount": 120,
+    "category": "Food",
+    "date": "2026-10-02",
+    "description": "Lunch on campus"
+  },
+  {
+    "id": "sample-004",
+    "type": "expense",
+    "amount": 50,
+    "category": "Travel",
+    "date": "2026-10-03",
+    "description": "Metro fare"
+  },
+  {
+    "id": "sample-005",
+    "type": "expense",
+    "amount": 500,
+    "category": "Education",
+    "date": "2026-10-04",
+    "description": "Data structures textbook"
+  },
+  {
+    "id": "sample-006",
+    "type": "expense",
+    "amount": 300,
+    "category": "Shopping",
+    "date": "2026-10-04",
+    "description": "Notebook and stationery"
+  },
+  {
+    "id": "sample-007",
+    "type": "expense",
+    "amount": 200,
+    "category": "Entertainment",
+    "date": "2026-09-28",
+    "description": "Weekend film"
+  },
+  {
+    "id": "sample-008",
+    "type": "expense",
+    "amount": 800,
+    "category": "Bills",
+    "date": "2026-09-15",
+    "description": "Mobile and data plan"
+  },
+  {
+    "id": "sample-009",
+    "type": "expense",
+    "amount": 1450,
+    "category": "Education",
+    "date": "2026-08-12",
+    "description": "Online course materials"
+  },
+  {
+    "id": "sample-010",
+    "type": "expense",
+    "amount": 380,
+    "category": "Food",
+    "date": "2026-07-20",
+    "description": "Groceries for the week"
+  }
+]
